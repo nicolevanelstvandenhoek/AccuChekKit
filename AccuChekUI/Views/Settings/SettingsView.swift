@@ -50,118 +50,122 @@ struct SettingsView: View {
 
     @ViewBuilder private var elaraBody: some View {
         List {
-            Section {
-                VStack(spacing: 0) {
-                    HStack {
-                        Spacer()
-                        Image(imageName: "sensor")
-                            .resizable()
-                            .scaledToFit()
-                            .padding(.horizontal)
-                            .frame(height: 150)
-                        Spacer()
+            Group {
+                Section {
+                    VStack(spacing: 0) {
+                        HStack {
+                            Spacer()
+                            Image(imageName: "sensor")
+                                .resizable()
+                                .scaledToFit()
+                                .padding(.horizontal)
+                                .frame(height: 150)
+                            Spacer()
+                        }
+
+                        sensorStateInformation
+                            .padding(.bottom, 8)
                     }
 
-                    sensorStateInformation
-                        .padding(.bottom, 8)
+                    sensorStatusRow
                 }
 
-                sensorStatusRow
-            }
+                #if targetEnvironment(simulator)
+                    Section {
+                        sensorDemoControls
+                    } header: {
+                        Text(verbatim: "Demo")
+                    }
+                #endif
 
-            #if targetEnvironment(simulator)
                 Section {
-                    sensorDemoControls
+                    SectionItem(
+                        title: Text("Glucose", comment: "current glucose"),
+                        value: displayGlucosePreference.format(viewModel.lastMeasurement)
+                    )
+                    SectionItem(
+                        title: Text("Time", comment: "current glucose date"),
+                        value: viewModel.lastMeasurementDatetime
+                    )
                 } header: {
-                    Text(verbatim: "Demo")
+                    Text("Last measurement", comment: "current reading")
                 }
-            #endif
 
-            Section {
-                SectionItem(
-                    title: Text("Glucose", comment: "current glucose"),
-                    value: displayGlucosePreference.format(viewModel.lastMeasurement)
-                )
-                SectionItem(
-                    title: Text("Time", comment: "current glucose date"),
-                    value: viewModel.lastMeasurementDatetime
-                )
-            } header: {
-                Text("Last measurement", comment: "current reading")
+                Section {
+                    SectionItem(
+                        title: Text("Serial Number", comment: "CGM name"),
+                        value: viewModel.deviceSerialNumber
+                    )
+                    SectionItem(
+                        title: Text("Started at", comment: "cgm started"),
+                        value: viewModel.sensorStartedAt
+                    )
+                    SectionItem(
+                        title: Text("Ends at", comment: "cgm ends"),
+                        value: viewModel.sensorEndsAt
+                    )
+                    if !viewModel.sensorModel.isEmpty {
+                        SectionItem(
+                            title: Text("Model", comment: "firmware"),
+                            value: viewModel.sensorModel
+                        )
+                    }
+                    if !viewModel.firmwareRevision.isEmpty {
+                        SectionItem(
+                            title: Text("Firmware Revision", comment: "firmware"),
+                            value: viewModel.firmwareRevision,
+                            font: .footnote
+                        )
+                    }
+                    if !viewModel.hardwareRevision.isEmpty {
+                        SectionItem(
+                            title: Text("Hardware Revision", comment: "hardware"),
+                            value: viewModel.hardwareRevision,
+                            font: .footnote
+                        )
+                    }
+                    if !viewModel.softwareRevision.isEmpty {
+                        SectionItem(
+                            title: Text("Software Revision", comment: "software"),
+                            value: viewModel.softwareRevision,
+                            font: .footnote
+                        )
+                    }
+                } header: {
+                    Text("Sensor information", comment: "current sensor")
+                }
+
+                Section {
+                    Button(action: { viewModel.showingRepairConfirmation = true }) {
+                        Text("Pair new Sensor", comment: "pair new sensor")
+                    }
+                    .actionSheet(isPresented: $viewModel.showingRepairConfirmation) {
+                        pairNewCGMActionSheet
+                    }
+
+                    Button(action: { viewModel.isSharePresented = true }) {
+                        Text("Share Accu-chek logs", comment: "share logs")
+                    }
+                    .sheet(isPresented: $viewModel.isSharePresented, onDismiss: {}, content: {
+                        ActivityViewController(activityItems: viewModel.getLogs())
+                    })
+
+                    Button(action: {
+                        viewModel.showingDeleteConfirmation = true
+                    }) {
+                        Text("Delete CGM", comment: "Label for CgmManager deletion button")
+                            .foregroundColor(guidanceColors.critical)
+                    }
+                    .actionSheet(isPresented: $viewModel.showingDeleteConfirmation) {
+                        removeCgmManagerActionSheet
+                    }
+                } header: {
+                    Text("Manage", comment: "manage sensor section")
+                }
             }
-
-            Section {
-                SectionItem(
-                    title: Text("Serial Number", comment: "CGM name"),
-                    value: viewModel.deviceSerialNumber
-                )
-                SectionItem(
-                    title: Text("Started at", comment: "cgm started"),
-                    value: viewModel.sensorStartedAt
-                )
-                SectionItem(
-                    title: Text("Ends at", comment: "cgm ends"),
-                    value: viewModel.sensorEndsAt
-                )
-                if !viewModel.sensorModel.isEmpty {
-                    SectionItem(
-                        title: Text("Model", comment: "firmware"),
-                        value: viewModel.sensorModel
-                    )
-                }
-                if !viewModel.firmwareRevision.isEmpty {
-                    SectionItem(
-                        title: Text("Firmware Revision", comment: "firmware"),
-                        value: viewModel.firmwareRevision,
-                        font: .footnote
-                    )
-                }
-                if !viewModel.hardwareRevision.isEmpty {
-                    SectionItem(
-                        title: Text("Hardware Revision", comment: "hardware"),
-                        value: viewModel.hardwareRevision,
-                        font: .footnote
-                    )
-                }
-                if !viewModel.softwareRevision.isEmpty {
-                    SectionItem(
-                        title: Text("Software Revision", comment: "software"),
-                        value: viewModel.softwareRevision,
-                        font: .footnote
-                    )
-                }
-            } header: {
-                Text("Sensor information", comment: "current sensor")
-            }
-
-            Section {
-                Button(action: { viewModel.showingRepairConfirmation = true }) {
-                    Text("Pair new Sensor", comment: "pair new sensor")
-                }
-                .actionSheet(isPresented: $viewModel.showingRepairConfirmation) {
-                    pairNewCGMActionSheet
-                }
-
-                Button(action: { viewModel.isSharePresented = true }) {
-                    Text("Share Accu-chek logs", comment: "share logs")
-                }
-                .sheet(isPresented: $viewModel.isSharePresented, onDismiss: {}, content: {
-                    ActivityViewController(activityItems: viewModel.getLogs())
-                })
-
-                Button(action: {
-                    viewModel.showingDeleteConfirmation = true
-                }) {
-                    Text("Delete CGM", comment: "Label for CgmManager deletion button")
-                        .foregroundColor(guidanceColors.critical)
-                }
-                .actionSheet(isPresented: $viewModel.showingDeleteConfirmation) {
-                    removeCgmManagerActionSheet
-                }
-            } header: {
-                Text("Manage", comment: "manage sensor section")
-            }
+            .elaraRows()
         }
+        .elaraListBackground()
         .listStyle(InsetGroupedListStyle())
         .navigationBarItems(trailing: Button(action: dismiss) {
             Text("Done", comment: "done button title")

@@ -17,28 +17,32 @@ struct CalibrationView: View {
     @ViewBuilder private var elaraBody: some View {
         VStack {
             List {
-                Section {
-                    Button(action: { withAnimation { viewModel.isEditting.toggle() } }) {
-                        HStack(alignment: .bottom) {
-                            Text("Glucose level", comment: "label glucose")
-                                .foregroundColor(viewModel.isEditting ? .blue : .primary)
-                            Spacer()
-                            Text(formatGlucose(viewModel.glucose))
-                                .foregroundColor(viewModel.isEditting ? .blue : .secondary)
+                Group {
+                    Section {
+                        Button(action: { withAnimation { viewModel.isEditting.toggle() } }) {
+                            HStack(alignment: .bottom) {
+                                Text("Glucose level", comment: "label glucose")
+                                    .foregroundColor(viewModel.isEditting ? .blue : .primary)
+                                Spacer()
+                                Text(formatGlucose(viewModel.glucose))
+                                    .foregroundColor(viewModel.isEditting ? .blue : .secondary)
+                            }
+                        }
+                        .disabled(viewModel.isLoading)
+                        .buttonStyle(.plain)
+
+                        if viewModel.isEditting {
+                            Picker(selection: $viewModel.glucose) {
+                                ForEach(isMgDl ? viewModel.allowedGlucoseValuesMgDl : viewModel.allowedGlucoseValuesMmolL, id: \.self) { item in
+                                    Text(formatGlucose(item))
+                                }
+                            } label: { EmptyView() }
                         }
                     }
-                    .disabled(viewModel.isLoading)
-                    .buttonStyle(.plain)
-
-                    if viewModel.isEditting {
-                        Picker(selection: $viewModel.glucose) {
-                            ForEach(isMgDl ? viewModel.allowedGlucoseValuesMgDl : viewModel.allowedGlucoseValuesMmolL, id: \.self) { item in
-                                Text(formatGlucose(item))
-                            }
-                        } label: { EmptyView() }
-                    }
                 }
+                .elaraRows()
             }
+            .elaraListBackground()
             .listStyle(InsetGroupedListStyle())
 
             Spacer()

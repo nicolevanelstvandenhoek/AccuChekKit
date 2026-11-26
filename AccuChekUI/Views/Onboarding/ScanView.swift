@@ -11,30 +11,34 @@ struct ScanView: View {
     @ViewBuilder private var elaraBody: some View {
         VStack {
             List {
-                Section {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Spacer()
-                            Image(imageName: "twistcap")
-                                .resizable()
-                                .scaledToFit()
-                                .padding(.horizontal)
-                                .frame(height: 150)
-                                .padding(.bottom, 20)
-                            Spacer()
+                Group {
+                    Section {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Spacer()
+                                Image(imageName: "twistcap")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .padding(.horizontal)
+                                    .frame(height: 150)
+                                    .padding(.bottom, 20)
+                                Spacer()
+                            }
+
+                            Text("Keep twist cap", comment: "scanning header")
+                                .font(.title3)
+                                .bold()
+
+                            Text(
+                                "You'll need the twist cap shortly to verify the Sensor's Serial Number (SN) and get your 6-digit PIN",
+                                comment: "scanning body"
+                            )
                         }
-
-                        Text("Keep twist cap", comment: "scanning header")
-                            .font(.title3)
-                            .bold()
-
-                        Text(
-                            "You'll need the twist cap shortly to verify the Sensor's Serial Number (SN) and get your 6-digit PIN",
-                            comment: "scanning body"
-                        )
                     }
                 }
+                .elaraRows()
             }
+            .elaraListBackground()
             Spacer()
 
             VStack(spacing: 5) {

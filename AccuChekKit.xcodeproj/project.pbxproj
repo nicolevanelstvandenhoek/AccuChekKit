@@ -62,11 +62,21 @@
 			);
 			target = 3E5A3B962F42246100D498DB /* AccuChekKitPlugin */;
 		};
+		3E0957FB2F4CD9B80053039C /* Exceptions for "AccuChekKit" folder in "AccuChekKit" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			publicHeaders = (
+				AccuChekKit.h,
+			);
+			target = 3E2C85482F2E543D0060A478 /* AccuChekKit */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3E2C854B2F2E543D0060A478 /* AccuChekKit */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3E0957FB2F4CD9B80053039C /* Exceptions for "AccuChekKit" folder in "AccuChekKit" target */,
+			);
 			path = AccuChekKit;
 			sourceTree = "<group>";
 		};
